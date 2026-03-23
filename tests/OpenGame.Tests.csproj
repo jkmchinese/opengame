@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>OpenGame</RootNamespace>
+    <AssemblyName>OpenGame.Tests</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Core contracts -->
+    <Compile Include="../src/Core/Interfaces/IGameModule.cs" />
+    <Compile Include="../src/Core/Models/GameTypes.cs" />
+    <Compile Include="../src/Core/Models/GameAction.cs" />
+    <Compile Include="../src/Core/Models/GameSnapshot.cs" />
+    <Compile Include="../src/Core/Models/GameResult.cs" />
+    <Compile Include="../src/Core/State/GameStateMachine.cs" />
+
+    <!-- Lobby -->
+    <Compile Include="../src/Lobby/LobbyNavigationService.cs" />
+    <Compile Include="../src/Lobby/LobbyBootstrap.cs" />
+
+    <!-- DouDizhu engine -->
+    <Compile Include="../src/GameModules/DouDizhu/Card.cs" />
+    <Compile Include="../src/GameModules/DouDizhu/Deck.cs" />
+    <Compile Include="../src/GameModules/DouDizhu/HandType.cs" />
+    <Compile Include="../src/GameModules/DouDizhu/HandClassifier.cs" />
+    <Compile Include="../src/GameModules/DouDizhu/PlayValidator.cs" />
+    <Compile Include="../src/GameModules/DouDizhu/DouDizhuState.cs" />
+    <Compile Include="../src/GameModules/DouDizhu/DouDizhuModule.cs" />
+
+    <!-- XiangQi engine -->
+    <Compile Include="../src/GameModules/XiangQi/Piece.cs" />
+    <Compile Include="../src/GameModules/XiangQi/XiangQiMove.cs" />
+    <Compile Include="../src/GameModules/XiangQi/Board.cs" />
+    <Compile Include="../src/GameModules/XiangQi/MoveGenerator.cs" />
+    <Compile Include="../src/GameModules/XiangQi/CheckDetector.cs" />
+    <Compile Include="../src/GameModules/XiangQi/XiangQiState.cs" />
+    <Compile Include="../src/GameModules/XiangQi/XiangQiModule.cs" />
+    <Compile Include="../src/GameModules/ShengJi/ShengJiModule.cs" />
+
+    <!-- DouDizhu week-2 additions -->
+    <Compile Include="../src/GameModules/DouDizhu/DouDizhuGameDriver.cs" />
+
+    <!-- AI -->
+    <Compile Include="../src/AI/Interfaces/IAiPolicy.cs" />
+    <Compile Include="../src/AI/DouDizhu/IDouDizhuAi.cs" />
+    <Compile Include="../src/AI/DouDizhu/DouDizhuEasyAi.cs" />
+    <Compile Include="../src/AI/DouDizhu/DouDizhuNormalAi.cs" />
+
+    <!-- Platform input -->
+    <Compile Include="../src/Platform/Input/InputCommand.cs" />
+    <Compile Include="../src/Platform/Input/IInputAdapter.cs" />
+
+  </ItemGroup>
+
+</Project>
