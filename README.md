@@ -1,28 +1,140 @@
 # OpenGame
 
-OpenGame is an open source local-first Chinese board and card game collection.
+OpenGame is an open-source, local-first Chinese board/card game collection.
 
-## Current Scope (MVP Alpha)
+Current target is MVP Alpha: playable core loops for three games with testable rule engines.
 
-- Platforms: Windows and Android
-- Engine target: Unity (C#)
-- Games: Dou Dizhu, Xiang Qi, Sheng Ji
-- Mode: Offline single-player only
+## 1. MVP Scope
 
-## Repository Structure
+- Platforms: Windows + Android (Unity C# target)
+- Mode: offline single-player
+- MVP games: Dou Dizhu, Xiang Qi, Sheng Ji
+- Non-goals (current stage): account system, online matchmaking, payment/shop, tournament backend
 
-- `references/`: External rule links (JJ help center)
-- `docs/`: Architecture and rule specifications
-- `src/`: Engine-facing C# core contracts and game module stubs
+## 2. Current Implementation Status
 
-## Milestone Goal
+### 2.1 Core Framework
 
-Deliver a playable MVP Alpha with:
+- Unified game lifecycle interface: Init, StartMatch, ApplyAction, GetState, JudgeResult, Reset
+- Common runtime model: action/snapshot/result/state machine
+- Lobby navigation loop: enter game -> play -> exit to lobby
 
-1. Lobby -> game -> return-to-lobby navigation loop
-2. Rule-correct minimum playable flow for 3 games
-3. AI difficulty levels (Easy, Normal, Hard)
+Main files:
+- [src/Core/Interfaces/IGameModule.cs](src/Core/Interfaces/IGameModule.cs)
+- [src/Core/State/GameStateMachine.cs](src/Core/State/GameStateMachine.cs)
+- [src/Lobby/LobbyNavigationService.cs](src/Lobby/LobbyNavigationService.cs)
 
-## Legal and Content Boundary
+### 2.2 Dou Dizhu
 
-This project references public rule sources only. It does not copy proprietary UI art, music, logos, or protected assets from commercial products.
+Implemented:
+- 54-card model + shuffle/deal
+- Hand classifier (single/pair/triple/sequence/bomb/rocket etc.)
+- Play validator and beat logic
+- Full match loop (bidding, landlord assignment, play, scoring)
+- AI levels: Easy / Normal / Hard
+
+Main files:
+- [src/GameModules/DouDizhu/DouDizhuModule.cs](src/GameModules/DouDizhu/DouDizhuModule.cs)
+- [src/AI/DouDizhu/DouDizhuEasyAi.cs](src/AI/DouDizhu/DouDizhuEasyAi.cs)
+- [src/AI/DouDizhu/DouDizhuNormalAi.cs](src/AI/DouDizhu/DouDizhuNormalAi.cs)
+- [src/AI/DouDizhu/DouDizhuHardAi.cs](src/AI/DouDizhu/DouDizhuHardAi.cs)
+
+### 2.3 Xiang Qi
+
+Implemented:
+- Full board model and initial setup
+- Legal move generation for all piece types
+- Check / checkmate / stalemate / flying-general detection
+- Module-level action handling: move + surrender
+
+Main files:
+- [src/GameModules/XiangQi/XiangQiModule.cs](src/GameModules/XiangQi/XiangQiModule.cs)
+- [src/GameModules/XiangQi/MoveGenerator.cs](src/GameModules/XiangQi/MoveGenerator.cs)
+- [src/GameModules/XiangQi/CheckDetector.cs](src/GameModules/XiangQi/CheckDetector.cs)
+
+### 2.4 Sheng Ji
+
+Implemented:
+- 108-card double-deck model
+- Trump context and card-category order
+- Play classification (single/pair/tractor/mixed)
+- Follow-suit and trick winner validation
+- Full round flow: declaration -> kitty exchange -> 25 tricks -> scoring
+
+Main files:
+- [src/GameModules/ShengJi/ShengJiModule.cs](src/GameModules/ShengJi/ShengJiModule.cs)
+- [src/GameModules/ShengJi/ShengJiPlayClassifier.cs](src/GameModules/ShengJi/ShengJiPlayClassifier.cs)
+- [src/GameModules/ShengJi/ShengJiPlayValidator.cs](src/GameModules/ShengJi/ShengJiPlayValidator.cs)
+
+## 3. Test Status and Validation
+
+Current baseline:
+- 68/68 tests passing
+- Test runner: custom lightweight replay runner (no external framework dependency)
+
+Run tests:
+
+```powershell
+cd tests
+dotnet run
+```
+
+Main test suites:
+- [tests/DouDizhuTests.cs](tests/DouDizhuTests.cs)
+- [tests/XiangQiTests.cs](tests/XiangQiTests.cs)
+- [tests/ShengJiTests.cs](tests/ShengJiTests.cs)
+- [tests/Week4RegressionTests.cs](tests/Week4RegressionTests.cs)
+
+Week4 regression includes:
+- Difficulty profile gradient checks
+- Hard AI completion and bid-quality regression
+- Multi-seed matrix runs
+- Lobby enter/exit stability loop
+- Xiang Qi legal-move stress check
+
+## 4. How to Record Progress (Recommended)
+
+For smooth future development, keep records in two layers:
+
+1. README as the source of truth for high-level status
+- Update only milestone-level facts:
+	- implemented modules
+	- current test count (for example 68/68)
+	- latest stable command and baseline
+
+2. Per-change commit discipline for traceability
+- One focused commit per feature/fix
+- Commit message format:
+	- feat: game/module capability
+	- test: coverage expansion
+	- fix: behavior or regression fix
+
+Practical update checklist before each commit:
+- run full suite in [tests](tests)
+- ensure [README.md](README.md) status numbers are still correct
+- include only related files in commit
+
+## 5. Suggested Ongoing Verification Routine
+
+Before opening a PR or tagging a version:
+
+1. Run full tests: dotnet run in [tests](tests)
+2. Smoke run lobby cycle logic in [src/Lobby/LobbyBootstrap.cs](src/Lobby/LobbyBootstrap.cs)
+3. Validate three-game minimum complete flow:
+- Dou Dizhu full AI match to finish
+- Xiang Qi legal move loop + surrender fallback
+- Sheng Ji complete 25-trick round
+4. Record the latest pass count and date in this README
+
+## 6. Repository Structure
+
+- [references](references): external rule links and source notes
+- [docs](docs): architecture and rule specs
+- [src](src): core runtime, game modules, AI
+- [tests](tests): standalone test harness and suites
+
+## 7. Legal Boundary
+
+This project references publicly available rule information only.
+
+It does not reuse any proprietary visual assets, logos, music, or source code from commercial products.
