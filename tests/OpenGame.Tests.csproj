@@ -39,6 +39,13 @@
     <Compile Include="../src/GameModules/XiangQi/CheckDetector.cs" />
     <Compile Include="../src/GameModules/XiangQi/XiangQiState.cs" />
     <Compile Include="../src/GameModules/XiangQi/XiangQiModule.cs" />
+    <!-- ShengJi engine -->
+    <Compile Include="../src/GameModules/ShengJi/ShengJiCard.cs" />
+    <Compile Include="../src/GameModules/ShengJi/ShengJiDeck.cs" />
+    <Compile Include="../src/GameModules/ShengJi/TrumpContext.cs" />
+    <Compile Include="../src/GameModules/ShengJi/ShengJiPlayClassifier.cs" />
+    <Compile Include="../src/GameModules/ShengJi/ShengJiPlayValidator.cs" />
+    <Compile Include="../src/GameModules/ShengJi/ShengJiState.cs" />
     <Compile Include="../src/GameModules/ShengJi/ShengJiModule.cs" />
 
     <!-- DouDizhu week-2 additions -->
