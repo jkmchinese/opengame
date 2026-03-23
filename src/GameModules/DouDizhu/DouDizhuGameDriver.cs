@@ -40,7 +40,7 @@ public static class DouDizhuGameDriver
     private static IDouDizhuAi CreateAi(DifficultyLevel difficulty) => difficulty switch
     {
         DifficultyLevel.Normal => new DouDizhuNormalAi(),
-        DifficultyLevel.Hard   => new DouDizhuNormalAi(), // placeholder until Hard AI
+        DifficultyLevel.Hard   => new DouDizhuHardAi(),
         _                      => new DouDizhuEasyAi()
     };
 }

@@ -16,6 +16,7 @@
     <Compile Include="../src/Core/Models/GameAction.cs" />
     <Compile Include="../src/Core/Models/GameSnapshot.cs" />
     <Compile Include="../src/Core/Models/GameResult.cs" />
+    <Compile Include="../src/Core/Models/DifficultyProfile.cs" />
     <Compile Include="../src/Core/State/GameStateMachine.cs" />
 
     <!-- Lobby -->
@@ -56,6 +57,7 @@
     <Compile Include="../src/AI/DouDizhu/IDouDizhuAi.cs" />
     <Compile Include="../src/AI/DouDizhu/DouDizhuEasyAi.cs" />
     <Compile Include="../src/AI/DouDizhu/DouDizhuNormalAi.cs" />
+    <Compile Include="../src/AI/DouDizhu/DouDizhuHardAi.cs" />
 
     <!-- Platform input -->
     <Compile Include="../src/Platform/Input/InputCommand.cs" />
