@@ -27,14 +27,37 @@ custom_minimum_size = Vector2(0, 50)
 text = "正在加载对局..."
 custom_minimum_size = Vector2(0, 84)
 
-[node name="DebugLabel" type="Label" parent="VBoxContainer"]
+[node name="DebugToggleButton" type="Button" parent="VBoxContainer"]
+text = "展开调试面板"
+custom_minimum_size = Vector2(0, 36)
+
+[node name="DebugPanel" type="PanelContainer" parent="VBoxContainer"]
+visible = false
+
+[node name="DebugVBox" type="VBoxContainer" parent="VBoxContainer/DebugPanel"]
+
+[node name="DebugLabel" type="Label" parent="VBoxContainer/DebugPanel/DebugVBox"]
 text = "调试信息:"
 custom_minimum_size = Vector2(0, 120)
 autowrap_mode = 3
 
+[node name="DebugButtonContainer" type="HBoxContainer" parent="VBoxContainer/DebugPanel/DebugVBox"]
+custom_minimum_size = Vector2(0, 44)
+
+[node name="CopyDebugButton" type="Button" parent="VBoxContainer/DebugPanel/DebugVBox/DebugButtonContainer"]
+text = "复制调试摘要"
+size_flags_horizontal = 3
+
+[node name="SaveDebugButton" type="Button" parent="VBoxContainer/DebugPanel/DebugVBox/DebugButtonContainer"]
+text = "导出调试摘要"
+size_flags_horizontal = 3
+
 [node name="TableLabel" type="Label" parent="VBoxContainer"]
 text = "桌面牌组:"
 custom_minimum_size = Vector2(0, 40)
+
+[node name="TableCardsArea" type="Control" parent="VBoxContainer"]
+custom_minimum_size = Vector2(0, 88)
 
 [node name="HSeparator" type="HSeparator" parent="VBoxContainer"]
 
@@ -73,19 +96,33 @@ text = "S2（AI）手牌:"
 custom_minimum_size = Vector2(0, 44)
 
 [node name="SelectHintLabel" type="Label" parent="VBoxContainer"]
-text = "点击下方手牌选择/取消，然后点击出牌"
+text = "点击手牌可选中（选中会上浮），叫分阶段请选择不叫/1/2/3"
 custom_minimum_size = Vector2(0, 28)
 
-[node name="HandGrid" type="GridContainer" parent="VBoxContainer"]
-columns = 9
-custom_minimum_size = Vector2(0, 120)
+[node name="HandGrid" type="Control" parent="VBoxContainer"]
+custom_minimum_size = Vector2(0, 128)
+
+[node name="BidButtonContainer" type="HBoxContainer" parent="VBoxContainer"]
+custom_minimum_size = Vector2(0, 50)
+
+[node name="Bid0Button" type="Button" parent="VBoxContainer/BidButtonContainer"]
+text = "不叫"
+size_flags_horizontal = 3
+
+[node name="Bid1Button" type="Button" parent="VBoxContainer/BidButtonContainer"]
+text = "叫 1 分"
+size_flags_horizontal = 3
+
+[node name="Bid2Button" type="Button" parent="VBoxContainer/BidButtonContainer"]
+text = "叫 2 分"
+size_flags_horizontal = 3
+
+[node name="Bid3Button" type="Button" parent="VBoxContainer/BidButtonContainer"]
+text = "叫 3 分"
+size_flags_horizontal = 3
 
 [node name="ButtonContainer" type="HBoxContainer" parent="VBoxContainer"]
 custom_minimum_size = Vector2(0, 50)
-
-[node name="BidButton" type="Button" parent="VBoxContainer/ButtonContainer"]
-text = "叫地主"
-size_flags_horizontal = 3
 
 [node name="PlayButton" type="Button" parent="VBoxContainer/ButtonContainer"]
 text = "出牌"
@@ -93,17 +130,6 @@ size_flags_horizontal = 3
 
 [node name="PassButton" type="Button" parent="VBoxContainer/ButtonContainer"]
 text = "不出"
-size_flags_horizontal = 3
-
-[node name="DebugButtonContainer" type="HBoxContainer" parent="VBoxContainer"]
-custom_minimum_size = Vector2(0, 44)
-
-[node name="CopyDebugButton" type="Button" parent="VBoxContainer/DebugButtonContainer"]
-text = "复制调试摘要"
-size_flags_horizontal = 3
-
-[node name="SaveDebugButton" type="Button" parent="VBoxContainer/DebugButtonContainer"]
-text = "导出调试摘要"
 size_flags_horizontal = 3
 
 [node name="BackButton" type="Button" parent="VBoxContainer"]

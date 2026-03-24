@@ -108,6 +108,21 @@ Implemented:
 - Godot-side reusable AI integration for Xiang Qi and Sheng Ji
 - Session propagation from lobby to game scene (difficulty + per-match seed)
 - In-scene debug panels and operation history for all three games
+- Collapsible debug panel baseline for all three game scenes (default collapsed)
+- Shared baseline styling for top status area and action bars across all three game scenes
+- Dou Dizhu bidding controls expanded to explicit options (no bid / 1 / 2 / 3)
+- Dou Dizhu hand area updated to overlapped/fan-like card layout with selected-card lift
+- Dou Dizhu hand fan now uses curved/tilted card placement and dynamic phase/selection hints
+- Dou Dizhu table play area now has cardized visual tiles (instead of text-only table display)
+- Xiang Qi move UX baseline improved with selected-piece move hints and last-move highlight
+- Xiang Qi board area now includes a board background texture slot and piece token texture slots
+- Xiang Qi now supports per-piece texture slots (General/Advisor/Elephant/Chariot/Horse/Cannon/Pawn) with token fallback
+- Sheng Ji top information area compacted into card-style panels (trump / team points / trick progress)
+- Sheng Ji phase hint line added (including kitty exchange 8-card progress guidance)
+- Sheng Ji hand area upgraded to lightweight overlap layout with stronger selected-card highlighting
+- Dou Dizhu play animation: selected card ghost panels tween to table area on each play action
+- Sheng Ji sort-by-suit toggle: one-click button groups hand cards by trump / spades / hearts / clubs / diamonds
+- Xiang Qi texture mapping guide added (docs/architecture/xiangqi-texture-mapping.md) for all 17 Inspector export slots
 - One-click debug summary copy/export for test and issue reporting
 
 Main files:
@@ -125,6 +140,26 @@ Build Godot C# solution:
 cd opengame-godot
 ..\tools\godot\Godot_v4.5.2-stable_mono_win64_console.exe --headless --path . --build-solutions --quit
 ```
+
+## Recent UI Polish
+
+Latest Godot-side UX iteration focused on making the three playable scenes easier to read, test, and extend:
+
+- Dou Dizhu
+	- explicit bidding buttons: `不叫 / 1 / 2 / 3`
+	- overlapped fan-style hand layout with selected-card lift
+	- compact table card area instead of plain text-only table state
+	- short tween animation from hand area to table area when a play is accepted
+- Xiang Qi
+	- selected-piece move hints and last-move highlight
+	- board background texture slot with fallback tint when no texture is assigned
+	- per-piece texture slots for all piece categories with side-token fallback
+	- texture slot mapping guide: [docs/architecture/xiangqi-texture-mapping.md](docs/architecture/xiangqi-texture-mapping.md)
+- Sheng Ji
+	- compact trump / score / trick info cards
+	- phase hint line for declaration, kitty exchange, and play stages
+	- lightweight overlapped hand layout with stronger selected-card highlighting
+	- optional one-click suit grouping toggle for hand display
 
 ## 5. Match Logging and Debugging (Godot Output + Console + File)
 
@@ -152,6 +187,10 @@ In-game status/debug panels now show:
 - current log file name
 - latest AI decision line
 - operation history / current hands / current trick state (depending on the game)
+
+Debug panel interaction baseline (v1 ongoing):
+- debug panel is collapsed by default and can be expanded/collapsed in-scene
+- `Copy Debug Summary` and `Save Debug Summary` remain available inside the debug panel
 
 Each game scene also includes two test-oriented debug actions:
 - `Copy Debug Summary`: copy current game snapshot to the clipboard

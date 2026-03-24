@@ -13,6 +13,24 @@ public partial class XiangQiUI : GameUIBase
 {
     private const int HumanSeat = 0; // Human plays Red
 
+    [Export] public Texture2D? BoardTexture { get; set; }
+    [Export] public Texture2D? RedPieceTokenTexture { get; set; }
+    [Export] public Texture2D? BlackPieceTokenTexture { get; set; }
+    [Export] public Texture2D? RedGeneralTexture { get; set; }
+    [Export] public Texture2D? RedAdvisorTexture { get; set; }
+    [Export] public Texture2D? RedElephantTexture { get; set; }
+    [Export] public Texture2D? RedChariotTexture { get; set; }
+    [Export] public Texture2D? RedHorseTexture { get; set; }
+    [Export] public Texture2D? RedCannonTexture { get; set; }
+    [Export] public Texture2D? RedPawnTexture { get; set; }
+    [Export] public Texture2D? BlackGeneralTexture { get; set; }
+    [Export] public Texture2D? BlackAdvisorTexture { get; set; }
+    [Export] public Texture2D? BlackElephantTexture { get; set; }
+    [Export] public Texture2D? BlackChariotTexture { get; set; }
+    [Export] public Texture2D? BlackHorseTexture { get; set; }
+    [Export] public Texture2D? BlackCannonTexture { get; set; }
+    [Export] public Texture2D? BlackPawnTexture { get; set; }
+
     private XiangQiModule _xiangQiModule = new();
     private XiangQiRandomAi _ai = new();
     private int _matchSeed = 42;
@@ -26,13 +44,16 @@ public partial class XiangQiUI : GameUIBase
 
     private Label? _titleLabel;
     private Label? _statusLabel;
+    private Label? _hintLabel;
     private Label? _debugLabel;
     private Label? _historyLabel;
+    private TextureRect? _boardBackground;
     private GridContainer? _boardGrid;
     private Button? _copyDebugButton;
     private Button? _saveDebugButton;
     // [col, row] — row 0 is Red's home row, row 9 is Black's home row
     private readonly Button?[,] _boardButtons = new Button?[9, 10];
+    private (int fromCol, int fromRow, int toCol, int toRow)? _lastMove;
 
     protected override void OnGameReady()
     {
@@ -51,11 +72,16 @@ public partial class XiangQiUI : GameUIBase
 
         _titleLabel   = GetNodeOrNull<Label>("VBoxContainer/TitleLabel");
         _statusLabel  = GetNode<Label>("VBoxContainer/StatusLabel");
-        _debugLabel   = GetNodeOrNull<Label>("VBoxContainer/DebugLabel");
+        _hintLabel    = GetNodeOrNull<Label>("VBoxContainer/HintLabel");
+        _debugLabel   = GetNodeOrNull<Label>("VBoxContainer/DebugPanel/DebugVBox/DebugLabel");
         _historyLabel = GetNodeOrNull<Label>("VBoxContainer/HistoryLabel");
-        _boardGrid    = GetNode<GridContainer>("VBoxContainer/BoardGrid");
-        _copyDebugButton = GetNodeOrNull<Button>("VBoxContainer/DebugButtonContainer/CopyDebugButton");
-        _saveDebugButton = GetNodeOrNull<Button>("VBoxContainer/DebugButtonContainer/SaveDebugButton");
+        _boardBackground = GetNodeOrNull<TextureRect>("VBoxContainer/BoardArea/BoardBackground");
+        _boardGrid    = GetNode<GridContainer>("VBoxContainer/BoardArea/BoardGrid");
+        _copyDebugButton = GetNodeOrNull<Button>("VBoxContainer/DebugPanel/DebugVBox/DebugButtonContainer/CopyDebugButton");
+        _saveDebugButton = GetNodeOrNull<Button>("VBoxContainer/DebugPanel/DebugVBox/DebugButtonContainer/SaveDebugButton");
+        ConfigureDebugPanel(
+            GetNodeOrNull<Button>("VBoxContainer/DebugToggleButton"),
+            GetNodeOrNull<Control>("VBoxContainer/DebugPanel"));
 
         var exitButton = GetNodeOrNull<Button>("VBoxContainer/ButtonContainer/ExitButton");
         var backButton = GetNodeOrNull<Button>("VBoxContainer/BackButton");
@@ -64,8 +90,27 @@ public partial class XiangQiUI : GameUIBase
         if (_saveDebugButton is not null) _saveDebugButton.Pressed += OnSaveDebugPressed;
         if (backButton is not null) backButton.Pressed += Exit;
 
+        ApplyCommonGameLayoutStyle(
+            _titleLabel,
+            _statusLabel,
+            GetNodeOrNull<HBoxContainer>("VBoxContainer/ButtonContainer"),
+            backButton);
+        if (_hintLabel is not null)
+        {
+            _hintLabel.AddThemeColorOverride("font_color", new Color("#d5c39f"));
+            _hintLabel.AddThemeFontSizeOverride("font_size", 15);
+        }
+
         if (_titleLabel is not null)
             _titleLabel.Text = $"象棋  难度:{_difficulty}  日志:{_logFileName}";
+
+        if (_boardBackground is not null)
+        {
+            _boardBackground.Texture = BoardTexture;
+            _boardBackground.SelfModulate = BoardTexture is null
+                ? new Color("#a48a63")
+                : Colors.White;
+        }
 
         SetupBoard();
         RefreshBoard();
@@ -100,6 +145,8 @@ public partial class XiangQiUI : GameUIBase
                     CustomMinimumSize = new Vector2(44, 44),
                     ClipText          = false
                 };
+                btn.AddThemeStyleboxOverride("normal", BuildBoardCellStyle("#f2e6c8", "#8f7346"));
+                btn.AddThemeStyleboxOverride("pressed", BuildBoardCellStyle("#e0d0ab", "#7f663d"));
                 btn.Pressed += () => OnCellClicked(c, r);
                 _boardGrid.AddChild(btn);
                 _boardButtons[col, gameRow] = btn;
@@ -123,7 +170,19 @@ public partial class XiangQiUI : GameUIBase
                 if (btn is null) continue;
 
                 var piece = state.Board.Get(col, row);
-                btn.Text     = piece is null ? "·" : GetPieceLabel(piece.Value);
+                if (piece is null)
+                {
+                    btn.Text = "·";
+                    btn.Icon = null;
+                }
+                else
+                {
+                    btn.Text = GetPieceLabel(piece.Value);
+                    btn.Icon = GetPieceTexture(piece.Value);
+                    btn.AddThemeColorOverride("font_color", piece.Value.Color == PieceColor.Red
+                        ? new Color("#8f1f18")
+                        : new Color("#202020"));
+                }
                 btn.Disabled = finished;
                 btn.Modulate = Colors.White;
 
@@ -134,6 +193,11 @@ public partial class XiangQiUI : GameUIBase
                 // Green: legal move target
                 else if (_legalMoves.Any(m => m.ToCol == col && m.ToRow == row))
                     btn.Modulate = new Color(0.4f, 1.0f, 0.4f);
+                // Cyan: last move from/to
+                else if (_lastMove.HasValue &&
+                    ((_lastMove.Value.fromCol == col && _lastMove.Value.fromRow == row) ||
+                     (_lastMove.Value.toCol == col && _lastMove.Value.toRow == row)))
+                    btn.Modulate = new Color(0.55f, 0.88f, 1.0f);
             }
         }
     }
@@ -156,6 +220,16 @@ public partial class XiangQiUI : GameUIBase
             string check   = inCheck ? "  【将军!】" : "";
             string whose   = state.ActiveColor == PieceColor.Red ? "红方（你）" : "黑方（AI）";
             _statusLabel.Text = $"第 {state.TurnNumber} 回合  走棋方: {whose}{check}";
+        }
+
+        if (_hintLabel is not null)
+        {
+            string hint = _selectedCell.HasValue
+                ? BuildSelectedMoveHint()
+                : (_lastMove.HasValue
+                    ? $"上一步: {ColRow(_lastMove.Value.fromCol, _lastMove.Value.fromRow)} -> {ColRow(_lastMove.Value.toCol, _lastMove.Value.toRow)}"
+                    : "提示: 点击己方棋子查看可走位置");
+            _hintLabel.Text = hint;
         }
 
         UpdateDebugPanel();
@@ -240,6 +314,7 @@ public partial class XiangQiUI : GameUIBase
         string humanLog = $"人(红) {pieceLabel} ({fromCol},{fromRow})→({toCol},{toRow})";
         MatchLogger.Log($"HUMAN move: {humanLog} accepted={ok}");
         if (ok) AddHistory($"T{stateSnap.TurnNumber} 红{pieceLabel} {ColRow(fromCol, fromRow)}→{ColRow(toCol, toRow)}");
+        if (ok) _lastMove = (fromCol, fromRow, toCol, toRow);
         ClearSelection();
 
         if (!ok)
@@ -287,6 +362,7 @@ public partial class XiangQiUI : GameUIBase
         string aiLog = $"AI(黑) {aiPieceLabel} ({fc},{fr})→({tc},{tr})";
         MatchLogger.Log($"AI move: {aiLog} accepted={ok}");
         if (ok) AddHistory($"T{state.TurnNumber} 黑{aiPieceLabel} {ColRow(fc, fr)}→{ColRow(tc, tr)}");
+        if (ok) _lastMove = (fc, fr, tc, tr);
         UpdateDebugPanel();
     }
 
@@ -374,6 +450,40 @@ public partial class XiangQiUI : GameUIBase
         _ => string.IsNullOrWhiteSpace(resultType) ? "进行中" : resultType
     };
 
+    private static StyleBoxFlat BuildBoardCellStyle(string fillColorHex, string borderColorHex)
+    {
+        return new StyleBoxFlat
+        {
+            BgColor = new Color(fillColorHex),
+            BorderColor = new Color(borderColorHex),
+            BorderWidthBottom = 1,
+            BorderWidthTop = 1,
+            BorderWidthLeft = 1,
+            BorderWidthRight = 1,
+            CornerRadiusTopLeft = 4,
+            CornerRadiusTopRight = 4,
+            CornerRadiusBottomLeft = 4,
+            CornerRadiusBottomRight = 4
+        };
+    }
+
+    private string BuildSelectedMoveHint()
+    {
+        if (!_selectedCell.HasValue || _legalMoves.Count == 0)
+        {
+            return "已选中棋子，但没有合法走法";
+        }
+
+        var selected = _selectedCell.Value;
+        string from = ColRow(selected.col, selected.row);
+        var targets = _legalMoves
+            .Select(m => ColRow(m.ToCol, m.ToRow))
+            .Distinct()
+            .Take(8);
+
+        return $"已选 {from}，可走: {string.Join(" ", targets)}";
+    }
+
     private string BuildDebugSummaryText()
     {
         var state = _xiangQiModule.InternalState;
@@ -407,4 +517,33 @@ public partial class XiangQiUI : GameUIBase
             PieceType.Pawn     => piece.Color == PieceColor.Red ? "兵" : "卒",
             _ => "?"
         };
+
+    private Texture2D? GetPieceTexture(Piece piece)
+    {
+        Texture2D? typedTexture = (piece.Color, piece.Type) switch
+        {
+            (PieceColor.Red, PieceType.General) => RedGeneralTexture,
+            (PieceColor.Red, PieceType.Advisor) => RedAdvisorTexture,
+            (PieceColor.Red, PieceType.Elephant) => RedElephantTexture,
+            (PieceColor.Red, PieceType.Chariot) => RedChariotTexture,
+            (PieceColor.Red, PieceType.Horse) => RedHorseTexture,
+            (PieceColor.Red, PieceType.Cannon) => RedCannonTexture,
+            (PieceColor.Red, PieceType.Pawn) => RedPawnTexture,
+            (PieceColor.Black, PieceType.General) => BlackGeneralTexture,
+            (PieceColor.Black, PieceType.Advisor) => BlackAdvisorTexture,
+            (PieceColor.Black, PieceType.Elephant) => BlackElephantTexture,
+            (PieceColor.Black, PieceType.Chariot) => BlackChariotTexture,
+            (PieceColor.Black, PieceType.Horse) => BlackHorseTexture,
+            (PieceColor.Black, PieceType.Cannon) => BlackCannonTexture,
+            (PieceColor.Black, PieceType.Pawn) => BlackPawnTexture,
+            _ => null
+        };
+
+        if (typedTexture is not null)
+        {
+            return typedTexture;
+        }
+
+        return piece.Color == PieceColor.Red ? RedPieceTokenTexture : BlackPieceTokenTexture;
+    }
 }

@@ -27,27 +27,63 @@ custom_minimum_size = Vector2(0, 50)
 text = "正在加载对局..."
 custom_minimum_size = Vector2(0, 52)
 
-[node name="TrumpLabel" type="Label" parent="VBoxContainer"]
+[node name="PhaseHintLabel" type="Label" parent="VBoxContainer"]
+text = "提示: 当前阶段操作说明"
+custom_minimum_size = Vector2(0, 28)
+autowrap_mode = 3
+
+[node name="InfoCards" type="HBoxContainer" parent="VBoxContainer"]
+custom_minimum_size = Vector2(0, 78)
+
+[node name="TrumpCard" type="PanelContainer" parent="VBoxContainer/InfoCards"]
+size_flags_horizontal = 3
+
+[node name="TrumpLabel" type="Label" parent="VBoxContainer/InfoCards/TrumpCard"]
 text = "主牌: 未定"
-custom_minimum_size = Vector2(0, 30)
+autowrap_mode = 3
 
-[node name="TeamPointsLabel" type="Label" parent="VBoxContainer"]
+[node name="ScoreCard" type="PanelContainer" parent="VBoxContainer/InfoCards"]
+size_flags_horizontal = 3
+
+[node name="TeamPointsLabel" type="Label" parent="VBoxContainer/InfoCards/ScoreCard"]
 text = "一队（S0+S2）: 0 分 | 二队（S1+S3）: 0 分"
-custom_minimum_size = Vector2(0, 30)
+autowrap_mode = 3
 
-[node name="TrickLabel" type="Label" parent="VBoxContainer"]
+[node name="TrickCard" type="PanelContainer" parent="VBoxContainer/InfoCards"]
+size_flags_horizontal = 3
+
+[node name="TrickLabel" type="Label" parent="VBoxContainer/InfoCards/TrickCard"]
 text = "当前墩: -"
-custom_minimum_size = Vector2(0, 60)
 autowrap_mode = 3
 
 [node name="OppHandsLabel" type="Label" parent="VBoxContainer"]
 text = "对手手牌: -"
 custom_minimum_size = Vector2(0, 30)
 
-[node name="DebugLabel" type="Label" parent="VBoxContainer"]
+[node name="DebugToggleButton" type="Button" parent="VBoxContainer"]
+text = "展开调试面板"
+custom_minimum_size = Vector2(0, 36)
+
+[node name="DebugPanel" type="PanelContainer" parent="VBoxContainer"]
+visible = false
+
+[node name="DebugVBox" type="VBoxContainer" parent="VBoxContainer/DebugPanel"]
+
+[node name="DebugLabel" type="Label" parent="VBoxContainer/DebugPanel/DebugVBox"]
 text = "调试信息:"
 custom_minimum_size = Vector2(0, 110)
 autowrap_mode = 3
+
+[node name="DebugButtonContainer" type="HBoxContainer" parent="VBoxContainer/DebugPanel/DebugVBox"]
+custom_minimum_size = Vector2(0, 44)
+
+[node name="CopyDebugButton" type="Button" parent="VBoxContainer/DebugPanel/DebugVBox/DebugButtonContainer"]
+text = "复制调试摘要"
+size_flags_horizontal = 3
+
+[node name="SaveDebugButton" type="Button" parent="VBoxContainer/DebugPanel/DebugVBox/DebugButtonContainer"]
+text = "导出调试摘要"
+size_flags_horizontal = 3
 
 [node name="HistoryLabel" type="Label" parent="VBoxContainer"]
 text = "操作历史:"
@@ -56,9 +92,12 @@ autowrap_mode = 3
 
 [node name="HSeparator" type="HSeparator" parent="VBoxContainer"]
 
-[node name="HandGrid" type="GridContainer" parent="VBoxContainer"]
-columns = 13
-custom_minimum_size = Vector2(0, 80)
+[node name="SortToggleButton" type="Button" parent="VBoxContainer"]
+text = "按花色排序"
+custom_minimum_size = Vector2(0, 34)
+
+[node name="HandGrid" type="Control" parent="VBoxContainer"]
+custom_minimum_size = Vector2(0, 96)
 
 [node name="HSeparator2" type="HSeparator" parent="VBoxContainer"]
 
@@ -71,17 +110,6 @@ size_flags_horizontal = 3
 
 [node name="PlayButton" type="Button" parent="VBoxContainer/ButtonContainer"]
 text = "出牌/亮主"
-size_flags_horizontal = 3
-
-[node name="DebugButtonContainer" type="HBoxContainer" parent="VBoxContainer"]
-custom_minimum_size = Vector2(0, 44)
-
-[node name="CopyDebugButton" type="Button" parent="VBoxContainer/DebugButtonContainer"]
-text = "复制调试摘要"
-size_flags_horizontal = 3
-
-[node name="SaveDebugButton" type="Button" parent="VBoxContainer/DebugButtonContainer"]
-text = "导出调试摘要"
 size_flags_horizontal = 3
 
 [node name="BackButton" type="Button" parent="VBoxContainer"]

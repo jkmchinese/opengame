@@ -24,18 +24,23 @@ public partial class ShengJiUI : GameUIBase
 
     private Label? _titleLabel;
     private Label? _statusLabel;
+    private Label? _phaseHintLabel;
     private Label? _trumpLabel;
     private Label? _teamPointsLabel;
     private Label? _trickLabel;
     private Label? _oppHandsLabel;
     private Label? _debugLabel;
     private Label? _historyLabel;
-    private GridContainer? _handGrid;
+    private Control? _handGrid;
     private Button? _playButton;
     private Button? _passButton;
     private Button? _copyDebugButton;
     private Button? _saveDebugButton;
     private Button? _backButton;
+    private Button? _sortToggleButton;
+
+    private bool _sortBySuit = false;
+    private readonly List<int> _displayToHandIndex = new();
 
     protected override void OnGameReady()
     {
@@ -54,18 +59,23 @@ public partial class ShengJiUI : GameUIBase
 
         _titleLabel      = GetNodeOrNull<Label>("VBoxContainer/TitleLabel");
         _statusLabel     = GetNode<Label>("VBoxContainer/StatusLabel");
-        _trumpLabel      = GetNode<Label>("VBoxContainer/TrumpLabel");
-        _teamPointsLabel = GetNode<Label>("VBoxContainer/TeamPointsLabel");
-        _trickLabel      = GetNode<Label>("VBoxContainer/TrickLabel");
+        _phaseHintLabel  = GetNodeOrNull<Label>("VBoxContainer/PhaseHintLabel");
+        _trumpLabel      = GetNode<Label>("VBoxContainer/InfoCards/TrumpCard/TrumpLabel");
+        _teamPointsLabel = GetNode<Label>("VBoxContainer/InfoCards/ScoreCard/TeamPointsLabel");
+        _trickLabel      = GetNode<Label>("VBoxContainer/InfoCards/TrickCard/TrickLabel");
         _oppHandsLabel   = GetNode<Label>("VBoxContainer/OppHandsLabel");
-        _debugLabel      = GetNodeOrNull<Label>("VBoxContainer/DebugLabel");
+        _debugLabel      = GetNodeOrNull<Label>("VBoxContainer/DebugPanel/DebugVBox/DebugLabel");
         _historyLabel    = GetNodeOrNull<Label>("VBoxContainer/HistoryLabel");
-        _handGrid        = GetNode<GridContainer>("VBoxContainer/HandGrid");
+        _handGrid        = GetNode<Control>("VBoxContainer/HandGrid");
         _playButton      = GetNode<Button>("VBoxContainer/ButtonContainer/PlayButton");
         _passButton      = GetNode<Button>("VBoxContainer/ButtonContainer/PassButton");
-        _copyDebugButton = GetNodeOrNull<Button>("VBoxContainer/DebugButtonContainer/CopyDebugButton");
-        _saveDebugButton = GetNodeOrNull<Button>("VBoxContainer/DebugButtonContainer/SaveDebugButton");
+        _copyDebugButton = GetNodeOrNull<Button>("VBoxContainer/DebugPanel/DebugVBox/DebugButtonContainer/CopyDebugButton");
+        _saveDebugButton = GetNodeOrNull<Button>("VBoxContainer/DebugPanel/DebugVBox/DebugButtonContainer/SaveDebugButton");
         _backButton      = GetNodeOrNull<Button>("VBoxContainer/BackButton");
+        _sortToggleButton = GetNodeOrNull<Button>("VBoxContainer/SortToggleButton");
+        ConfigureDebugPanel(
+            GetNodeOrNull<Button>("VBoxContainer/DebugToggleButton"),
+            GetNodeOrNull<Control>("VBoxContainer/DebugPanel"));
 
         _playButton.Pressed += OnPlayPressed;
         _passButton.Pressed += OnPassPressed;
@@ -73,6 +83,36 @@ public partial class ShengJiUI : GameUIBase
         if (_saveDebugButton is not null) _saveDebugButton.Pressed += OnSaveDebugPressed;
         if (_backButton is not null)
             _backButton.Pressed += Exit;
+        if (_sortToggleButton is not null)
+        {
+            _sortToggleButton.ToggleMode = true;
+            _sortToggleButton.Text = "按花色排序";
+            _sortToggleButton.Toggled += on =>
+            {
+                _sortBySuit = on;
+                _selectedCardIndexes.Clear();
+                UpdateDisplay();
+            };
+            ApplySecondaryButtonStyle(_sortToggleButton);
+        }
+
+        ApplyCommonGameLayoutStyle(
+            _titleLabel,
+            _statusLabel,
+            GetNodeOrNull<HBoxContainer>("VBoxContainer/ButtonContainer"),
+            _backButton);
+        var trumpCard = GetNodeOrNull<PanelContainer>("VBoxContainer/InfoCards/TrumpCard");
+        var scoreCard = GetNodeOrNull<PanelContainer>("VBoxContainer/InfoCards/ScoreCard");
+        var trickCard = GetNodeOrNull<PanelContainer>("VBoxContainer/InfoCards/TrickCard");
+        if (trumpCard is not null) ApplyInfoCardStyle(trumpCard, _trumpLabel);
+        if (scoreCard is not null) ApplyInfoCardStyle(scoreCard, _teamPointsLabel);
+        if (trickCard is not null) ApplyInfoCardStyle(trickCard, _trickLabel);
+        _oppHandsLabel?.AddThemeColorOverride("font_color", new Color("#d7c4a0"));
+        if (_phaseHintLabel is not null)
+        {
+            _phaseHintLabel.AddThemeColorOverride("font_color", new Color("#ddc89f"));
+            _phaseHintLabel.AddThemeFontSizeOverride("font_size", 14);
+        }
 
         if (_titleLabel is not null)
             _titleLabel.Text = $"升级  难度:{_difficulty}  日志:{_logFileName}";
@@ -281,9 +321,10 @@ public partial class ShengJiUI : GameUIBase
         if (_selectedCardIndexes.Count == 8)
         {
             discard = _selectedCardIndexes
-                .Where(i => i >= 0 && i < fullHand.Count)
-                .OrderBy(i => i)
-                .Select(i => fullHand[i])
+                .Where(i => i >= 0 && i < _displayToHandIndex.Count)
+                .Select(i => _displayToHandIndex[i])
+                .Where(origIdx => origIdx < fullHand.Count)
+                .Select(origIdx => fullHand[origIdx])
                 .ToList();
         }
         else
@@ -322,9 +363,10 @@ public partial class ShengJiUI : GameUIBase
         if (_selectedCardIndexes.Count > 0)
         {
             cards = _selectedCardIndexes
-                .Where(i => i >= 0 && i < hand.Count)
-                .OrderBy(i => i)
-                .Select(i => hand[i])
+                .Where(i => i >= 0 && i < _displayToHandIndex.Count)
+                .Select(i => _displayToHandIndex[i])
+                .Where(origIdx => origIdx < hand.Count)
+                .Select(origIdx => hand[origIdx])
                 .ToList();
         }
         else
@@ -366,9 +408,28 @@ public partial class ShengJiUI : GameUIBase
                 ShengJiPhase.Finished         => "游戏结束",
                 _ => state.Phase.ToString()
             };
-            string activeStr = state.IsFinished ? "" :
-                $"\n轮到: {FormatSeat(state.ActiveSeat)}{(state.ActiveSeat == HumanSeat ? "（你）" : "（AI）")}";
+            string activeStr = state.IsFinished
+                ? ""
+                : $" | 轮到 {FormatSeat(state.ActiveSeat)}{(state.ActiveSeat == HumanSeat ? "(你)" : "(AI)")}";
             _statusLabel.Text = phaseStr + activeStr;
+        }
+
+        if (_phaseHintLabel is not null)
+        {
+            _phaseHintLabel.Text = state.Phase switch
+            {
+                ShengJiPhase.TrumpDeclaration => "提示: 可亮主或放弃亮主。若无合适级牌可直接放弃。",
+                ShengJiPhase.KittyExchange when state.ZhuangSeat == HumanSeat =>
+                    $"提示: 需扣底 8 张，当前已选 {_selectedCardIndexes.Count}/8 张。",
+                ShengJiPhase.KittyExchange => "提示: 等待主家扣底完成。",
+                ShengJiPhase.Playing when state.ActiveSeat == HumanSeat =>
+                    _selectedCardIndexes.Count > 0
+                        ? $"提示: 已选 {_selectedCardIndexes.Count} 张，可直接出牌。"
+                        : "提示: 未选牌时将自动出最保守的单牌。",
+                ShengJiPhase.Playing => "提示: 等待其他玩家出牌。",
+                ShengJiPhase.Finished => "提示: 对局已结束，可返回大厅开始下一局。",
+                _ => "提示: 准备中"
+            };
         }
 
         // Trump
@@ -383,25 +444,21 @@ public partial class ShengJiUI : GameUIBase
                 _ => "未定"
             };
             string rankStr = RankText(state.Trump.LevelRank);
-            _trumpLabel.Text = $"主牌: {suitStr}  级牌: {rankStr}  主家: {FormatSeat(state.ZhuangSeat)}  亮主强度: {state.DeclaredStrength}";
+            _trumpLabel.Text = $"主 {suitStr} 级 {rankStr}\n主家 {FormatSeat(state.ZhuangSeat)} 强度 {state.DeclaredStrength}";
         }
 
         // Team points
         if (_teamPointsLabel is not null)
             _teamPointsLabel.Text =
-                $"一队（S0+S2）: {state.TeamPoints[0]} 分  |  二队（S1+S3）: {state.TeamPoints[1]} 分";
+                $"一队 {state.TeamPoints[0]} 分\n二队 {state.TeamPoints[1]} 分";
 
         // Current trick
         if (_trickLabel is not null)
         {
-            var parts = new List<string>(4);
-            for (int i = 0; i < 4; i++)
-            {
-                var play = state.CurrentTrick[i];
-                string cards = play is null ? "–" : string.Join(" ", play.Cards.Select(FormatCard));
-                parts.Add($"{FormatSeat(i)}: {cards}");
-            }
-            _trickLabel.Text = "当前墩: " + string.Join("  |  ", parts);
+            int playedCount = state.CurrentTrick.Count(p => p is not null);
+            _trickLabel.Text =
+                $"当前第 {state.TrickNumber + 1} 墩\n" +
+                $"已出牌 {playedCount}/4";
         }
 
         // Opponent hand counts
@@ -433,27 +490,82 @@ public partial class ShengJiUI : GameUIBase
         bool canSelect       = isKittyExchange || isActivePlay;
 
         // During kitty exchange show hand + kitty combined; otherwise just hand
-        IEnumerable<ShengJiCard> displayCards = isKittyExchange
+        var sourceCards = (isKittyExchange
             ? state.Hands[HumanSeat].Concat(state.Kitty)
-            : (state.Hands[HumanSeat] ?? new List<ShengJiCard>());
+            : (IEnumerable<ShengJiCard>)(state.Hands[HumanSeat] ?? new List<ShengJiCard>()))
+            .ToList();
 
-        int idx = 0;
-        foreach (var card in displayCards)
+        // Build display-to-source index mapping (sorted or identity)
+        _displayToHandIndex.Clear();
+        var orderedPairs = sourceCards.Select((c, i) => (c, i)).ToList();
+        if (_sortBySuit)
+            orderedPairs = orderedPairs
+                .OrderBy(x => GetSuitGroupKey(x.c, state.Trump))
+                .ThenByDescending(x => x.c.Rank)
+                .ToList();
+        foreach (var (_, origIdx) in orderedPairs)
+            _displayToHandIndex.Add(origIdx);
+
+        int displayIdx = 0;
+        const float cardWidth = 62f;
+        const float cardHeight = 42f;
+        const float spacing = 44f;
+        const float rowGap = 46f;
+        const float selectedLift = 8f;
+        const int maxCols = 12;
+
+        foreach (var (card, _) in orderedPairs)
         {
-            int capturedIdx = idx;
+            int capturedIdx = displayIdx;
             bool selected   = _selectedCardIndexes.Contains(capturedIdx);
+            int row = displayIdx / maxCols;
+            int col = displayIdx % maxCols;
+            float x = 8f + col * spacing;
+            float y = 8f + row * rowGap - (selected ? selectedLift : 0f);
             var btn = new Button
             {
-                Text              = (selected ? "[" : "") + FormatCard(card) + (selected ? "]" : ""),
+                Text              = selected ? $"▲{FormatCard(card)}" : FormatCard(card),
                 Disabled          = !canSelect,
-                CustomMinimumSize = new Vector2(56, 36),
+                CustomMinimumSize = new Vector2(cardWidth, cardHeight),
                 ToggleMode        = true,
                 ButtonPressed     = selected
             };
+            btn.Position = new Vector2(x, y);
+            btn.Size = new Vector2(cardWidth, cardHeight);
+            btn.ZIndex = selected ? 200 + displayIdx : displayIdx;
+            if (selected)
+            {
+                btn.AddThemeColorOverride("font_color", new Color("#fff4d6"));
+                btn.AddThemeStyleboxOverride("normal", BuildHandCardStyle("#724e30", "#e5c089"));
+                btn.AddThemeStyleboxOverride("pressed", BuildHandCardStyle("#5f4028", "#d9b47f"));
+            }
+            else
+            {
+                btn.AddThemeColorOverride("font_color", new Color("#372515"));
+                btn.AddThemeStyleboxOverride("normal", BuildHandCardStyle("#f2e7d2", "#c09b68"));
+                btn.AddThemeStyleboxOverride("pressed", BuildHandCardStyle("#e8dbc2", "#b28d5d"));
+            }
             btn.Pressed += () => ToggleCard(capturedIdx, state);
             _handGrid.AddChild(btn);
-            idx++;
+            displayIdx++;
         }
+
+        int totalRows = Mathf.CeilToInt(orderedPairs.Count / (float)maxCols);
+        float minHeight = 16f + (Mathf.Max(1, totalRows) * rowGap);
+        _handGrid.CustomMinimumSize = new Vector2(0, Mathf.Max(96f, minHeight));
+    }
+
+    private static int GetSuitGroupKey(ShengJiCard c, TrumpContext trump)
+    {
+        if (trump.IsTrump(c)) return 0;  // jokers + level cards + trump suit all together
+        return c.Suit switch
+        {
+            ShengJiSuit.Spade   => 1,
+            ShengJiSuit.Heart   => 2,
+            ShengJiSuit.Club    => 3,
+            ShengJiSuit.Diamond => 4,
+            _                   => 5
+        };
     }
 
     private void ToggleCard(int idx, ShengJiState state)
@@ -465,6 +577,27 @@ public partial class ShengJiUI : GameUIBase
 
         // Refresh the hand grid in-place without a full UpdateDisplay
         RebuildHandGrid(state);
+    }
+
+    private static StyleBoxFlat BuildHandCardStyle(string fillColorHex, string borderColorHex)
+    {
+        return new StyleBoxFlat
+        {
+            BgColor = new Color(fillColorHex),
+            BorderColor = new Color(borderColorHex),
+            BorderWidthBottom = 2,
+            BorderWidthTop = 2,
+            BorderWidthLeft = 2,
+            BorderWidthRight = 2,
+            CornerRadiusTopLeft = 5,
+            CornerRadiusTopRight = 5,
+            CornerRadiusBottomLeft = 5,
+            CornerRadiusBottomRight = 5,
+            ContentMarginLeft = 4,
+            ContentMarginRight = 4,
+            ContentMarginTop = 3,
+            ContentMarginBottom = 3
+        };
     }
 
     // ─── button state ─────────────────────────────────────────────────────────
