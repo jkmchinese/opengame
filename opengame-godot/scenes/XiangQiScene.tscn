@@ -20,8 +20,22 @@ offset_right = -10.0
 offset_bottom = -10.0
 
 [node name="TitleLabel" type="Label" parent="VBoxContainer"]
-text = "Xiang Qi"
+text = "象棋"
 custom_minimum_size = Vector2(0, 50)
+
+[node name="StatusLabel" type="Label" parent="VBoxContainer"]
+text = "正在加载对局..."
+custom_minimum_size = Vector2(0, 52)
+
+[node name="DebugLabel" type="Label" parent="VBoxContainer"]
+text = "调试信息:"
+custom_minimum_size = Vector2(0, 96)
+autowrap_mode = 3
+
+[node name="HistoryLabel" type="Label" parent="VBoxContainer"]
+text = "操作历史:"
+custom_minimum_size = Vector2(0, 120)
+autowrap_mode = 3
 
 [node name="BoardGrid" type="GridContainer" parent="VBoxContainer"]
 columns = 9
@@ -31,9 +45,20 @@ custom_minimum_size = Vector2(360, 400)
 custom_minimum_size = Vector2(0, 50)
 
 [node name="ExitButton" type="Button" parent="VBoxContainer/ButtonContainer"]
-text = "Surrender"
+text = "认输"
+size_flags_horizontal = 3
+
+[node name="DebugButtonContainer" type="HBoxContainer" parent="VBoxContainer"]
+custom_minimum_size = Vector2(0, 44)
+
+[node name="CopyDebugButton" type="Button" parent="VBoxContainer/DebugButtonContainer"]
+text = "复制调试摘要"
+size_flags_horizontal = 3
+
+[node name="SaveDebugButton" type="Button" parent="VBoxContainer/DebugButtonContainer"]
+text = "导出调试摘要"
 size_flags_horizontal = 3
 
 [node name="BackButton" type="Button" parent="VBoxContainer"]
-text = "Back to Lobby"
+text = "返回大厅"
 custom_minimum_size = Vector2(0, 40)

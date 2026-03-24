@@ -164,5 +164,5 @@ public sealed class XiangQiModule : IGameModule
         _state.LastMove     = null;
     }
 
-    internal XiangQiState InternalState => _state;
+    public XiangQiState InternalState => _state;
 }

@@ -103,14 +103,21 @@ Week4 回归包含：
 - Godot 工程初始化与 C# 构建链路接通
 - 大厅场景（游戏选择 + 难度选择）
 - 斗地主可玩 UI 闭环（人类座位 + AI 座位）
+- 象棋可玩 UI 闭环（棋盘交互 + AI 响应 + 认输）
+- 升级可玩 UI 闭环（亮主 / 扣底 / 出牌流程）
 - 复用 [src/AI/DouDizhu](src/AI/DouDizhu) 中已通过测试的难度 AI
+- 在 Godot 前端中接通象棋与升级 AI
 - 从大厅到游戏场景的会话参数传递（difficulty + 每局 seed）
+- 三种游戏统一的调试信息面板与操作历史显示
+- 面向测试/提单的一键调试摘要复制与导出
 
 主要文件：
 - [opengame-godot/project.godot](opengame-godot/project.godot)
 - [opengame-godot/OpenGame.Godot.csproj](opengame-godot/OpenGame.Godot.csproj)
 - [opengame-godot/scripts/LobbyUI.cs](opengame-godot/scripts/LobbyUI.cs)
 - [opengame-godot/scripts/DouDizhuUI.cs](opengame-godot/scripts/DouDizhuUI.cs)
+- [opengame-godot/scripts/XiangQiUI.cs](opengame-godot/scripts/XiangQiUI.cs)
+- [opengame-godot/scripts/ShengJiUI.cs](opengame-godot/scripts/ShengJiUI.cs)
 - [opengame-godot/scripts/BootstrapManager.cs](opengame-godot/scripts/BootstrapManager.cs)
 
 Godot C# 构建命令：
@@ -120,9 +127,9 @@ cd opengame-godot
 ..\tools\godot\Godot_v4.5.2-stable_mono_win64_console.exe --headless --path . --build-solutions --quit
 ```
 
-## 5. 对局日志系统（Output + 控制台 + 文件）
+## 5. 对局日志与调试能力（Output + 控制台 + 文件）
 
-斗地主运行时已接入统一日志系统，同时输出到：
+三种 Godot 游戏界面现在都接入了统一日志系统，同时输出到：
 - Godot Output 窗口（`GD.Print`）
 - 控制台（`Console.WriteLine`）
 - 每局独立日志文件
@@ -135,15 +142,27 @@ cd opengame-godot
 - 玩家动作（叫分/出牌/Pass + accepted/rejected）
 - AI 决策（seat/phase/桌面牌型/最终动作）
 - 对局结果摘要
+- 象棋 / 升级中的回合推进与操作历史
 
 日志目录：
 - `user://logs`
 - Windows 下通常对应 `%APPDATA%/Godot/app_userdata/opengame/logs`
 
-游戏内状态栏也会显示：
+游戏内状态/调试区域也会显示：
 - 当前难度与 seed
 - 当前日志文件名
 - 最新 AI 决策行
+- 操作历史、手牌信息、墩信息等调试可见内容（视游戏而定）
+
+每个游戏场景还提供两个测试向调试按钮：
+- `复制调试摘要`：把当前对局摘要复制到剪贴板
+- `导出调试摘要`：把当前对局摘要导出到 `user://logs/debug-summaries`
+
+调试摘要通常包含：
+- 当前阶段 / 回合 / 行动座位
+- 可见手牌计数与桌面/当前墩状态
+- 当前 AI 决策信息
+- 最近操作历史
 
 ## 6. 如何记录进度（推荐）
 

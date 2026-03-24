@@ -102,14 +102,21 @@ Implemented:
 - Godot project setup and C# build pipeline integration
 - Lobby scene with game selection and difficulty selection
 - Playable Dou Dizhu UI loop (human seat + AI seats)
+- Playable Xiang Qi UI loop (board interaction + AI response + surrender)
+- Playable Sheng Ji UI loop (declaration / kitty exchange / trick flow)
 - Existing tested Dou Dizhu AI reuse from [src/AI/DouDizhu](src/AI/DouDizhu)
+- Godot-side reusable AI integration for Xiang Qi and Sheng Ji
 - Session propagation from lobby to game scene (difficulty + per-match seed)
+- In-scene debug panels and operation history for all three games
+- One-click debug summary copy/export for test and issue reporting
 
 Main files:
 - [opengame-godot/project.godot](opengame-godot/project.godot)
 - [opengame-godot/OpenGame.Godot.csproj](opengame-godot/OpenGame.Godot.csproj)
 - [opengame-godot/scripts/LobbyUI.cs](opengame-godot/scripts/LobbyUI.cs)
 - [opengame-godot/scripts/DouDizhuUI.cs](opengame-godot/scripts/DouDizhuUI.cs)
+- [opengame-godot/scripts/XiangQiUI.cs](opengame-godot/scripts/XiangQiUI.cs)
+- [opengame-godot/scripts/ShengJiUI.cs](opengame-godot/scripts/ShengJiUI.cs)
 - [opengame-godot/scripts/BootstrapManager.cs](opengame-godot/scripts/BootstrapManager.cs)
 
 Build Godot C# solution:
@@ -119,9 +126,9 @@ cd opengame-godot
 ..\tools\godot\Godot_v4.5.2-stable_mono_win64_console.exe --headless --path . --build-solutions --quit
 ```
 
-## 5. Match Logging (Godot Output + Console + File)
+## 5. Match Logging and Debugging (Godot Output + Console + File)
 
-Dou Dizhu runtime now logs full match progression through a unified logger:
+All three Godot game UIs now log key match progression through a unified logger:
 - Godot Output window (`GD.Print`)
 - Console (`Console.WriteLine`)
 - File log per match
@@ -134,15 +141,27 @@ Captured events include:
 - user actions (bid/play/pass + accepted/rejected)
 - AI decisions (seat/phase/table hand type/final action)
 - match result summary
+- trick/turn progression and operation history for Xiang Qi / Sheng Ji
 
 File logs are written to:
 - `user://logs`
 - On Windows this typically resolves to `%APPDATA%/Godot/app_userdata/opengame/logs`
 
-In-game status panel also shows:
+In-game status/debug panels now show:
 - active difficulty and seed
 - current log file name
 - latest AI decision line
+- operation history / current hands / current trick state (depending on the game)
+
+Each game scene also includes two test-oriented debug actions:
+- `Copy Debug Summary`: copy current game snapshot to the clipboard
+- `Save Debug Summary`: export current game snapshot to `user://logs/debug-summaries`
+
+Typical summary contents include:
+- current phase / turn / active seat
+- visible hand counts and table/trick state
+- current AI decision line
+- recent operation history
 
 ## 6. How to Record Progress (Recommended)
 

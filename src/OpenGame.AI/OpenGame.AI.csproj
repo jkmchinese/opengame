@@ -22,6 +22,12 @@
     <Compile Include="../AI/DouDizhu/DouDizhuEasyAi.cs" />
     <Compile Include="../AI/DouDizhu/DouDizhuNormalAi.cs" />
     <Compile Include="../AI/DouDizhu/DouDizhuHardAi.cs" />
+
+    <!-- XiangQi AI -->
+    <Compile Include="../AI/XiangQi/XiangQiRandomAi.cs" />
+
+    <!-- ShengJi AI -->
+    <Compile Include="../AI/ShengJi/ShengJiSimpleAi.cs" />
   </ItemGroup>
 
 </Project>

@@ -18,6 +18,7 @@ public partial class DouDizhuUI : GameUIBase
 	private readonly HashSet<int> _selectedCardIndexes = new();
 
 	private Label? _statusLabel;
+	private Label? _debugLabel;
 	private Label? _tableLabel;
 	private Label? _titleLabel;
 	private Label? _seat0HistoryLabel;
@@ -29,6 +30,8 @@ public partial class DouDizhuUI : GameUIBase
 	private Button? _bidButton;
 	private Button? _playButton;
 	private Button? _passButton;
+	private Button? _copyDebugButton;
+	private Button? _saveDebugButton;
 	private Button? _backButton;
 	private GridContainer? _handGrid;
 	private DouDizhuModule? _douDizhuModule;
@@ -65,6 +68,7 @@ public partial class DouDizhuUI : GameUIBase
 
 		_titleLabel = GetNodeOrNull<Label>("VBoxContainer/TitleLabel");
 		_statusLabel = GetNode<Label>("VBoxContainer/StatusLabel");
+		_debugLabel = GetNodeOrNull<Label>("VBoxContainer/DebugLabel");
 		_tableLabel = GetNode<Label>("VBoxContainer/TableLabel");
 		_seat0HistoryLabel = GetNode<Label>("VBoxContainer/Seat0HistoryLabel");
 		_seat1HistoryLabel = GetNode<Label>("VBoxContainer/Seat1HistoryLabel");
@@ -76,11 +80,15 @@ public partial class DouDizhuUI : GameUIBase
 		_bidButton = GetNode<Button>("VBoxContainer/ButtonContainer/BidButton");
 		_playButton = GetNode<Button>("VBoxContainer/ButtonContainer/PlayButton");
 		_passButton = GetNode<Button>("VBoxContainer/ButtonContainer/PassButton");
+		_copyDebugButton = GetNodeOrNull<Button>("VBoxContainer/DebugButtonContainer/CopyDebugButton");
+		_saveDebugButton = GetNodeOrNull<Button>("VBoxContainer/DebugButtonContainer/SaveDebugButton");
 		_backButton = GetNodeOrNull<Button>("VBoxContainer/BackButton");
 
 		_bidButton.Pressed += OnBidPressed;
 		_playButton.Pressed += OnPlayPressed;
 		_passButton.Pressed += OnPassPressed;
+		if (_copyDebugButton is not null) _copyDebugButton.Pressed += OnCopyDebugPressed;
+		if (_saveDebugButton is not null) _saveDebugButton.Pressed += OnSaveDebugPressed;
 		if (_backButton is not null)
 		{
 			_backButton.Pressed += Exit;
@@ -88,11 +96,11 @@ public partial class DouDizhuUI : GameUIBase
 
 		if (_titleLabel is not null)
 		{
-			_titleLabel.Text = $"Dou Dizhu ({_difficulty})";
+			_titleLabel.Text = $"斗地主  难度:{_difficulty}  日志:{_logFileName}";
 		}
 
 		RunAutoTurns();
-		UpdateDisplay("Game started");
+		UpdateDisplay("对局开始");
 	}
 
 	public override void _ExitTree()
@@ -107,7 +115,7 @@ public partial class DouDizhuUI : GameUIBase
 		var state = _douDizhuModule.GetState();
 		if (state.Phase != "Bidding" || state.ActiveSeat != HumanSeat)
 		{
-			UpdateDisplay("Not your bidding turn");
+			UpdateDisplay("当前不是你的叫分回合");
 			return;
 		}
 
@@ -121,10 +129,10 @@ public partial class DouDizhuUI : GameUIBase
 			}
 		});
 
-		RecordHistory(HumanSeat, accepted ? "Bid 3" : "Bid 3 rejected");
+		RecordHistory(HumanSeat, accepted ? "叫分 3" : "叫分 3 被拒绝");
 		MatchLogger.Log($"USER seat={HumanSeat} action=CallScore(3) accepted={accepted}");
 		RunAutoTurns();
-		UpdateDisplay($"Bid(3) accepted={accepted}");
+		UpdateDisplay($"叫分 3 {(accepted ? "成功" : "失败")}");
 	}
 
 	private void OnPlayPressed()
@@ -134,7 +142,7 @@ public partial class DouDizhuUI : GameUIBase
 		var state = _douDizhuModule.GetState();
 		if (state.Phase != "Playing" || state.ActiveSeat != HumanSeat)
 		{
-			UpdateDisplay("Not your playing turn");
+			UpdateDisplay("当前不是你的出牌回合");
 			return;
 		}
 
@@ -158,10 +166,10 @@ public partial class DouDizhuUI : GameUIBase
 				ActorSeat = HumanSeat,
 				Payload = new Dictionary<string, object>()
 			});
-			RecordHistory(HumanSeat, accepted ? "Pass" : "Pass rejected");
+			RecordHistory(HumanSeat, accepted ? "不出" : "不出被拒绝");
 			MatchLogger.Log($"USER seat={HumanSeat} action=Pass accepted={accepted}");
 			RunAutoTurns();
-			UpdateDisplay($"Play->Pass accepted={accepted}");
+			UpdateDisplay($"转为不出 {(accepted ? "成功" : "失败")}");
 			return;
 		}
 
@@ -172,11 +180,11 @@ public partial class DouDizhuUI : GameUIBase
 			Payload = new Dictionary<string, object> { ["Cards"] = cards }
 		});
 
-		RecordHistory(HumanSeat, accepted ? $"Play {string.Join(" ", cards)}" : "Play rejected");
+		RecordHistory(HumanSeat, accepted ? $"出牌 {string.Join(" ", cards)}" : "出牌被拒绝");
 		MatchLogger.Log($"USER seat={HumanSeat} action=Play cards={string.Join(" ", cards)} accepted={accepted}");
 		_selectedCardIndexes.Clear();
 		RunAutoTurns();
-		UpdateDisplay($"Play {string.Join(" ", cards)} accepted={accepted}");
+		UpdateDisplay($"出牌 {string.Join(" ", cards)} {(accepted ? "成功" : "失败")}");
 	}
 
 	private void OnPassPressed()
@@ -186,7 +194,7 @@ public partial class DouDizhuUI : GameUIBase
 		var state = _douDizhuModule.GetState();
 		if (state.Phase != "Playing" || state.ActiveSeat != HumanSeat)
 		{
-			UpdateDisplay("Not your playing turn");
+			UpdateDisplay("当前不是你的出牌回合");
 			return;
 		}
 
@@ -197,10 +205,10 @@ public partial class DouDizhuUI : GameUIBase
 			Payload = new Dictionary<string, object>()
 		});
 
-		RecordHistory(HumanSeat, accepted ? "Pass" : "Pass rejected");
+		RecordHistory(HumanSeat, accepted ? "不出" : "不出被拒绝");
 		MatchLogger.Log($"USER seat={HumanSeat} action=Pass accepted={accepted}");
 		RunAutoTurns();
-		UpdateDisplay($"Pass accepted={accepted}");
+		UpdateDisplay($"不出 {(accepted ? "成功" : "失败")}");
 	}
 
 	private void UpdateDisplay(string? actionMessage = null)
@@ -208,58 +216,66 @@ public partial class DouDizhuUI : GameUIBase
 		if (_douDizhuModule is null || _statusLabel is null) return;
 
 		var state = _douDizhuModule.GetState();
-		string hand = string.Join(" ", _douDizhuModule.GetSeatHand(HumanSeat));
 		string table = string.Join(" ", _douDizhuModule.GetTableCards());
 		int landlord = TryGetInt(state.Data, "LandlordSeat", -1);
 		string handCounts = TryGetCounts(state.Data, "HandCounts");
-		string extra = actionMessage is null ? string.Empty : $"\nLastAction: {actionMessage}";
+		string extra = actionMessage is null ? string.Empty : $"\n最近动作: {actionMessage}";
+		bool yourTurn = state.ActiveSeat == HumanSeat;
 
 		_statusLabel.Text =
-			$"Difficulty: {_difficulty}  Seed: {_matchSeed}\n" +
-			$"Log: {_logFileName}\n" +
-			$"AI: {_lastAiDecision}\n" +
-			$"Phase: {state.Phase}\n" +
-			$"Turn: {state.TurnNumber}\n" +
-			$"ActiveSeat: {state.ActiveSeat}  Landlord: {landlord}\n" +
-			$"HandCounts: {handCounts}{extra}";
+			$"阶段: {FormatPhase(state.Phase)}\n" +
+			$"回合数: {state.TurnNumber}  当前行动: {FormatSeat(state.ActiveSeat)}{(yourTurn ? "（你）" : "（AI）")}\n" +
+			$"地主: {FormatLandlord(landlord)}\n" +
+			$"手牌数: {FormatHandCounts(handCounts)}{extra}";
+
+		UpdateDebugPanel(state, landlord, handCounts, actionMessage);
 
 		if (state.Phase == "Finished" && !_resultLogged)
 		{
 			var result = _douDizhuModule.JudgeResult();
 			MatchLogger.Log($"RESULT finished={result.IsFinished} winner={result.WinnerSeat} type={result.ResultType}");
+			if (result.WinnerSeat.HasValue)
+			{
+				RecordHistory(result.WinnerSeat.Value, $"胜利 ({FormatResultType(result.ResultType)})");
+			}
+			else
+			{
+				RecordHistory(HumanSeat, $"对局结束 ({FormatResultType(result.ResultType)})");
+			}
 			_resultLogged = true;
 		}
 
 		if (_tableLabel is not null)
 		{
-			_tableLabel.Text = $"Table: {(string.IsNullOrWhiteSpace(table) ? "(empty)" : table)}";
+			_tableLabel.Text = $"桌面牌组: {(string.IsNullOrWhiteSpace(table) ? "(空)" : table)}";
 		}
 
 		if (_seat0HandLabel is not null)
-			_seat0HandLabel.Text = $"Seat0 Hand: {FormatCardsByRow(_douDizhuModule.GetSeatHand(0))}";
+			_seat0HandLabel.Text = $"S0（你）手牌: {FormatCardsByRow(_douDizhuModule.GetSeatHand(0))}";
 		if (_seat1HandLabel is not null)
-			_seat1HandLabel.Text = $"Seat1 Hand: {FormatCardsByRow(_douDizhuModule.GetSeatHand(1))}";
+			_seat1HandLabel.Text = $"S1（AI）手牌: {FormatCardsByRow(_douDizhuModule.GetSeatHand(1))}";
 		if (_seat2HandLabel is not null)
-			_seat2HandLabel.Text = $"Seat2 Hand: {FormatCardsByRow(_douDizhuModule.GetSeatHand(2))}";
+			_seat2HandLabel.Text = $"S2（AI）手牌: {FormatCardsByRow(_douDizhuModule.GetSeatHand(2))}";
 
 		if (_seat0HistoryLabel is not null)
-			_seat0HistoryLabel.Text = $"Seat0 History: {FormatHistory(_seatHistories[0])}";
+			_seat0HistoryLabel.Text = $"S0（你）历史: {FormatHistory(_seatHistories[0])}";
 		if (_seat1HistoryLabel is not null)
-			_seat1HistoryLabel.Text = $"Seat1 History: {FormatHistory(_seatHistories[1])}";
+			_seat1HistoryLabel.Text = $"S1（AI）历史: {FormatHistory(_seatHistories[1])}";
 		if (_seat2HistoryLabel is not null)
-			_seat2HistoryLabel.Text = $"Seat2 History: {FormatHistory(_seatHistories[2])}";
+			_seat2HistoryLabel.Text = $"S2（AI）历史: {FormatHistory(_seatHistories[2])}";
 
 		if (_titleLabel is not null)
 		{
-			_titleLabel.Text = state.Phase == "Finished" ? "Dou Dizhu (Finished)" : "Dou Dizhu";
+			_titleLabel.Text = state.Phase == "Finished"
+				? $"斗地主  已结束  日志:{_logFileName}"
+				: $"斗地主  难度:{_difficulty}  日志:{_logFileName}";
 		}
 
-		bool yourTurn = state.ActiveSeat == HumanSeat;
 		if (_bidButton is not null) _bidButton.Disabled = !(state.Phase == "Bidding" && yourTurn);
 		if (_playButton is not null) _playButton.Disabled = !(state.Phase == "Playing" && yourTurn);
 		if (_passButton is not null) _passButton.Disabled = !(state.Phase == "Playing" && yourTurn);
 
-		RebuildHandGrid(state.Phase == "Playing" && yourTurn, hand);
+		RebuildHandGrid(state.Phase == "Playing" && yourTurn);
 	}
 
 	private void RunAutoTurns()
@@ -318,7 +334,7 @@ public partial class DouDizhuUI : GameUIBase
 			.ToList();
 	}
 
-	private void RebuildHandGrid(bool enabled, string handText)
+	private void RebuildHandGrid(bool enabled)
 	{
 		if (_douDizhuModule is null || _handGrid is null) return;
 
@@ -358,7 +374,33 @@ public partial class DouDizhuUI : GameUIBase
 			_selectedCardIndexes.Add(index);
 		}
 
-		UpdateDisplay("Selection updated");
+		UpdateDisplay("更新选牌");
+	}
+
+	private void OnCopyDebugPressed()
+	{
+		if (_douDizhuModule is null)
+		{
+			UpdateDisplay("复制摘要失败");
+			return;
+		}
+
+		CopyDebugSummaryToClipboard("斗地主", BuildDebugSummaryText());
+		MatchLogger.Log("DEBUG SUMMARY copied to clipboard");
+		UpdateDisplay("已复制调试摘要到剪贴板");
+	}
+
+	private void OnSaveDebugPressed()
+	{
+		if (_douDizhuModule is null)
+		{
+			UpdateDisplay("导出摘要失败");
+			return;
+		}
+
+		string path = SaveDebugSummaryToFile("DouDizhu", BuildDebugSummaryText());
+		MatchLogger.Log($"DEBUG SUMMARY saved path={path}");
+		UpdateDisplay($"已导出调试摘要: {Path.GetFileName(path)}");
 	}
 
 	private void RecordHistory(int seat, string entry)
@@ -379,12 +421,17 @@ public partial class DouDizhuUI : GameUIBase
 			int score = action.Payload.TryGetValue("Score", out var scoreObj) && scoreObj is int scoreInt
 				? scoreInt
 				: 0;
-			return $"Bid {score}";
+			return $"叫分 {score}";
 		}
 
 		if (action.ActionType == "Play" && action.Payload.TryGetValue("Cards", out var rawCards) && rawCards is List<Card> cards)
 		{
-			return $"Play {string.Join(" ", cards)}";
+			return $"出牌 {string.Join(" ", cards)}";
+		}
+
+		if (action.ActionType == "Pass")
+		{
+			return "不出";
 		}
 
 		return action.ActionType;
@@ -392,12 +439,12 @@ public partial class DouDizhuUI : GameUIBase
 
 	private static string FormatHistory(List<string> entries)
 	{
-		return entries.Count == 0 ? "(none)" : string.Join(" | ", entries);
+		return entries.Count == 0 ? "(无)" : string.Join(" | ", entries);
 	}
 
 	private static string FormatCardsByRow(IReadOnlyList<Card> cards)
 	{
-		if (cards.Count == 0) return "(empty)";
+		if (cards.Count == 0) return "(空)";
 
 		var chunks = cards
 			.Select((card, index) => new { card, index })
@@ -419,4 +466,73 @@ public partial class DouDizhuUI : GameUIBase
 		if (v is int[] arr) return string.Join("/", arr);
 		return "-";
 	}
+
+	private void UpdateDebugPanel(GameSnapshot state, int landlord, string handCounts, string? actionMessage)
+	{
+		if (_debugLabel is null) return;
+
+		var selectedCards = ChooseSelectedCards();
+		string lastAction = string.IsNullOrWhiteSpace(actionMessage) ? "无" : actionMessage;
+		string selectedText = selectedCards.Count == 0 ? "无" : string.Join(" ", selectedCards);
+
+		_debugLabel.Text =
+			$"调试信息:\n" +
+			$"Seed: {_matchSeed}  难度: {_difficulty}\n" +
+			$"日志文件: {_logFileName}\n" +
+			$"阶段: {FormatPhase(state.Phase)}  当前行动: {FormatSeat(state.ActiveSeat)}\n" +
+			$"地主: {FormatLandlord(landlord)}  手牌计数: {FormatHandCounts(handCounts)}\n" +
+			$"AI 决策: {_lastAiDecision}\n" +
+			$"已选手牌: {selectedText}\n" +
+			$"最近动作: {lastAction}";
+	}
+
+	private string BuildDebugSummaryText()
+	{
+		if (_douDizhuModule is null) return "斗地主模块未初始化";
+
+		var state = _douDizhuModule.GetState();
+		int landlord = TryGetInt(state.Data, "LandlordSeat", -1);
+		string handCounts = TryGetCounts(state.Data, "HandCounts");
+		string table = string.Join(" ", _douDizhuModule.GetTableCards());
+		string selected = string.Join(" ", ChooseSelectedCards());
+
+		return
+			$"游戏: 斗地主\n" +
+			$"Seed: {_matchSeed}\n" +
+			$"难度: {_difficulty}\n" +
+			$"日志文件: {_logFileName}\n" +
+			$"阶段: {FormatPhase(state.Phase)}\n" +
+			$"回合: {state.TurnNumber}\n" +
+			$"当前行动: {FormatSeat(state.ActiveSeat)}\n" +
+			$"地主: {FormatLandlord(landlord)}\n" +
+			$"桌面牌组: {(string.IsNullOrWhiteSpace(table) ? "(空)" : table)}\n" +
+			$"手牌计数: {FormatHandCounts(handCounts)}\n" +
+			$"AI 决策: {_lastAiDecision}\n" +
+			$"已选手牌: {(string.IsNullOrWhiteSpace(selected) ? "无" : selected)}\n" +
+			$"S0 历史: {FormatHistory(_seatHistories[0])}\n" +
+			$"S1 历史: {FormatHistory(_seatHistories[1])}\n" +
+			$"S2 历史: {FormatHistory(_seatHistories[2])}";
+	}
+
+	private static string FormatSeat(int seat) => $"S{seat}";
+
+	private static string FormatLandlord(int seat) => seat >= 0 ? FormatSeat(seat) : "未确定";
+
+	private static string FormatPhase(string phase) => phase switch
+	{
+		"Bidding" => "叫分阶段",
+		"Playing" => "出牌阶段",
+		"Finished" => "已结束",
+		_ => string.IsNullOrWhiteSpace(phase) ? "未知" : phase
+	};
+
+	private static string FormatResultType(string resultType) => resultType switch
+	{
+		"LandlordWin" => "地主胜",
+		"FarmersWin" => "农民胜",
+		_ => string.IsNullOrWhiteSpace(resultType) ? "完成" : resultType
+	};
+
+	private static string FormatHandCounts(string handCounts) =>
+		string.IsNullOrWhiteSpace(handCounts) || handCounts == "-" ? "-" : handCounts;
 }

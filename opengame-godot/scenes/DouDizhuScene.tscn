@@ -20,55 +20,60 @@ offset_right = -10.0
 offset_bottom = -10.0
 
 [node name="TitleLabel" type="Label" parent="VBoxContainer"]
-text = "Dou Dizhu"
+text = "斗地主"
 custom_minimum_size = Vector2(0, 50)
 
 [node name="StatusLabel" type="Label" parent="VBoxContainer"]
-text = "Loading game state..."
-custom_minimum_size = Vector2(0, 100)
+text = "正在加载对局..."
+custom_minimum_size = Vector2(0, 84)
+
+[node name="DebugLabel" type="Label" parent="VBoxContainer"]
+text = "调试信息:"
+custom_minimum_size = Vector2(0, 120)
+autowrap_mode = 3
 
 [node name="TableLabel" type="Label" parent="VBoxContainer"]
-text = "Table:"
+text = "桌面牌组:"
 custom_minimum_size = Vector2(0, 40)
 
 [node name="HSeparator" type="HSeparator" parent="VBoxContainer"]
 
 [node name="HistoryTitleLabel" type="Label" parent="VBoxContainer"]
-text = "Play History"
+text = "出牌历史"
 custom_minimum_size = Vector2(0, 28)
 
 [node name="Seat0HistoryLabel" type="Label" parent="VBoxContainer"]
-text = "Seat0 History:"
+text = "S0（你）历史:"
 custom_minimum_size = Vector2(0, 44)
 
 [node name="Seat1HistoryLabel" type="Label" parent="VBoxContainer"]
-text = "Seat1 History:"
+text = "S1（AI）历史:"
 custom_minimum_size = Vector2(0, 44)
 
 [node name="Seat2HistoryLabel" type="Label" parent="VBoxContainer"]
-text = "Seat2 History:"
+text = "S2（AI）历史:"
 custom_minimum_size = Vector2(0, 44)
 
 [node name="HSeparator2" type="HSeparator" parent="VBoxContainer"]
 
 [node name="HandsTitleLabel" type="Label" parent="VBoxContainer"]
-text = "Current Hands"
+text = "各家手牌"
 custom_minimum_size = Vector2(0, 28)
 
 [node name="Seat0HandLabel" type="Label" parent="VBoxContainer"]
-text = "Seat0 Hand:"
+text = "S0（你）手牌:"
 custom_minimum_size = Vector2(0, 44)
 
 [node name="Seat1HandLabel" type="Label" parent="VBoxContainer"]
-text = "Seat1 Hand:"
+text = "S1（AI）手牌:"
 custom_minimum_size = Vector2(0, 44)
 
 [node name="Seat2HandLabel" type="Label" parent="VBoxContainer"]
-text = "Seat2 Hand:"
+text = "S2（AI）手牌:"
 custom_minimum_size = Vector2(0, 44)
 
 [node name="SelectHintLabel" type="Label" parent="VBoxContainer"]
-text = "Click cards below to select/deselect, then press Play"
+text = "点击下方手牌选择/取消，然后点击出牌"
 custom_minimum_size = Vector2(0, 28)
 
 [node name="HandGrid" type="GridContainer" parent="VBoxContainer"]
@@ -79,17 +84,28 @@ custom_minimum_size = Vector2(0, 120)
 custom_minimum_size = Vector2(0, 50)
 
 [node name="BidButton" type="Button" parent="VBoxContainer/ButtonContainer"]
-text = "Bid"
+text = "叫地主"
 size_flags_horizontal = 3
 
 [node name="PlayButton" type="Button" parent="VBoxContainer/ButtonContainer"]
-text = "Play"
+text = "出牌"
 size_flags_horizontal = 3
 
 [node name="PassButton" type="Button" parent="VBoxContainer/ButtonContainer"]
-text = "Pass"
+text = "不出"
+size_flags_horizontal = 3
+
+[node name="DebugButtonContainer" type="HBoxContainer" parent="VBoxContainer"]
+custom_minimum_size = Vector2(0, 44)
+
+[node name="CopyDebugButton" type="Button" parent="VBoxContainer/DebugButtonContainer"]
+text = "复制调试摘要"
+size_flags_horizontal = 3
+
+[node name="SaveDebugButton" type="Button" parent="VBoxContainer/DebugButtonContainer"]
+text = "导出调试摘要"
 size_flags_horizontal = 3
 
 [node name="BackButton" type="Button" parent="VBoxContainer"]
-text = "Back to Lobby"
+text = "返回大厅"
 custom_minimum_size = Vector2(0, 40)
