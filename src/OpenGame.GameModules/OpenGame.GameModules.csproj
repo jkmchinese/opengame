@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>OpenGame</RootNamespace>
+    <AssemblyName>OpenGame.GameModules</AssemblyName>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../OpenGame.Core/OpenGame.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- DouDizhu engine -->
+      <!-- Lobby bootstrap (depends on game modules) -->
+      <Compile Include="../Lobby/LobbyBootstrap.cs" />
+   
+    <Compile Include="../GameModules/DouDizhu/Card.cs" />
+    <Compile Include="../GameModules/DouDizhu/Deck.cs" />
+    <Compile Include="../GameModules/DouDizhu/HandType.cs" />
+    <Compile Include="../GameModules/DouDizhu/HandClassifier.cs" />
+    <Compile Include="../GameModules/DouDizhu/PlayValidator.cs" />
+    <Compile Include="../GameModules/DouDizhu/DouDizhuState.cs" />
+    <Compile Include="../GameModules/DouDizhu/DouDizhuModule.cs" />
+
+    <!-- XiangQi engine -->
+    <Compile Include="../GameModules/XiangQi/Piece.cs" />
+    <Compile Include="../GameModules/XiangQi/XiangQiMove.cs" />
+    <Compile Include="../GameModules/XiangQi/Board.cs" />
+    <Compile Include="../GameModules/XiangQi/MoveGenerator.cs" />
+    <Compile Include="../GameModules/XiangQi/CheckDetector.cs" />
+    <Compile Include="../GameModules/XiangQi/XiangQiState.cs" />
+    <Compile Include="../GameModules/XiangQi/XiangQiModule.cs" />
+
+    <!-- ShengJi engine -->
+    <Compile Include="../GameModules/ShengJi/ShengJiCard.cs" />
+    <Compile Include="../GameModules/ShengJi/ShengJiDeck.cs" />
+    <Compile Include="../GameModules/ShengJi/TrumpContext.cs" />
+    <Compile Include="../GameModules/ShengJi/ShengJiPlayClassifier.cs" />
+    <Compile Include="../GameModules/ShengJi/ShengJiPlayValidator.cs" />
+    <Compile Include="../GameModules/ShengJi/ShengJiState.cs" />
+    <Compile Include="../GameModules/ShengJi/ShengJiModule.cs" />
+  </ItemGroup>
+
+</Project>

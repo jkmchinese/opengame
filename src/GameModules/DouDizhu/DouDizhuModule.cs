@@ -241,6 +241,17 @@ public sealed class DouDizhuModule : IGameModule
         _state.ResultWinnerSeat = -1;
     }
 
+    // UI helpers for local play prototyping.
+    public IReadOnlyList<Card> GetSeatHand(int seat)
+    {
+        if (seat < 0 || seat > 2) return new List<Card>();
+        return new List<Card>(_state.Hands[seat]);
+    }
+
+    public IReadOnlyList<Card> GetTableCards() => new List<Card>(_state.TableCards);
+
+    public int GetTableLeaderSeat() => _state.TableLeaderSeat;
+
     // ───────── helpers ────────────────────────────────────────────────────────
 
     private static List<Card> SortHand(List<Card> hand) =>
@@ -275,5 +286,5 @@ public sealed class DouDizhuModule : IGameModule
     }
 
     /// <summary>Expose internal state for AI and tests.</summary>
-    internal DouDizhuState InternalState => _state;
+    public DouDizhuState InternalState => _state;
 }

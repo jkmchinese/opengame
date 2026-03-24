@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>OpenGame</RootNamespace>
+    <AssemblyName>OpenGame.AI</AssemblyName>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../OpenGame.GameModules/OpenGame.GameModules.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- AI interfaces and policies -->
+    <Compile Include="../AI/Interfaces/IAiPolicy.cs" />
+    
+    <!-- DouDizhu AI -->
+    <Compile Include="../AI/DouDizhu/IDouDizhuAi.cs" />
+    <Compile Include="../AI/DouDizhu/DouDizhuEasyAi.cs" />
+    <Compile Include="../AI/DouDizhu/DouDizhuNormalAi.cs" />
+    <Compile Include="../AI/DouDizhu/DouDizhuHardAi.cs" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>OpenGame.Godot</RootNamespace>
+    <AssemblyName>OpenGame.Godot</AssemblyName>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\src\OpenGame.Core\OpenGame.Core.csproj" />
+    <ProjectReference Include="..\src\OpenGame.GameModules\OpenGame.GameModules.csproj" />
+    <ProjectReference Include="..\src\OpenGame.AI\OpenGame.AI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="GodotSharp" Version="4.5.2" />
+  </ItemGroup>
+
+</Project>

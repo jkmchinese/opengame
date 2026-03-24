@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>OpenGame</RootNamespace>
+    <AssemblyName>OpenGame.Core</AssemblyName>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Core interfaces and models -->
+    <Compile Include="../Core/Interfaces/IGameModule.cs" />
+    <Compile Include="../Core/Models/GameTypes.cs" />
+    <Compile Include="../Core/Models/GameAction.cs" />
+    <Compile Include="../Core/Models/GameSnapshot.cs" />
+    <Compile Include="../Core/Models/GameResult.cs" />
+    <Compile Include="../Core/Models/DifficultyProfile.cs" />
+    <Compile Include="../Core/State/GameStateMachine.cs" />
+    
+    <!-- Lobby -->
+    <Compile Include="../Lobby/LobbyNavigationService.cs" />
+    
+    <!-- Platform input -->
+    <Compile Include="../Platform/Input/InputCommand.cs" />
+    <Compile Include="../Platform/Input/IInputAdapter.cs" />
+  </ItemGroup>
+
+</Project>

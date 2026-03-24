@@ -1,5 +1,7 @@
 # OpenGame
 
+Language / 语言: [English](README.md) | [简体中文](README.zh-CN.md)
+
 OpenGame is an open-source, local-first Chinese board/card game collection.
 
 Current target is MVP Alpha: playable core loops for three games with testable rule engines.
