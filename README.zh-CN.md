@@ -8,7 +8,7 @@ OpenGame 是一个开源、本地优先的中文棋类/牌类游戏合集。
 
 ## 1. MVP 范围
 
-- 平台：Windows + Android（Unity C# 目标）
+- 平台：Windows + Android（Godot 4 .NET 目标）
 - 模式：离线单机
 - MVP 游戏：斗地主、象棋、升级
 - 当前阶段非目标：账号系统、在线匹配、支付/商城、赛事后端
@@ -95,7 +95,57 @@ Week4 回归包含：
 - 大厅进出稳定性循环
 - 象棋合法走子压力检查
 
-## 4. 如何记录进度（推荐）
+## 4. Godot 引擎集成（Windows 可运行版本）
+
+项目已在 [opengame-godot](opengame-godot) 下集成可运行的 Godot 4.5 .NET 前端。
+
+已实现：
+- Godot 工程初始化与 C# 构建链路接通
+- 大厅场景（游戏选择 + 难度选择）
+- 斗地主可玩 UI 闭环（人类座位 + AI 座位）
+- 复用 [src/AI/DouDizhu](src/AI/DouDizhu) 中已通过测试的难度 AI
+- 从大厅到游戏场景的会话参数传递（difficulty + 每局 seed）
+
+主要文件：
+- [opengame-godot/project.godot](opengame-godot/project.godot)
+- [opengame-godot/OpenGame.Godot.csproj](opengame-godot/OpenGame.Godot.csproj)
+- [opengame-godot/scripts/LobbyUI.cs](opengame-godot/scripts/LobbyUI.cs)
+- [opengame-godot/scripts/DouDizhuUI.cs](opengame-godot/scripts/DouDizhuUI.cs)
+- [opengame-godot/scripts/BootstrapManager.cs](opengame-godot/scripts/BootstrapManager.cs)
+
+Godot C# 构建命令：
+
+```powershell
+cd opengame-godot
+..\tools\godot\Godot_v4.5.2-stable_mono_win64_console.exe --headless --path . --build-solutions --quit
+```
+
+## 5. 对局日志系统（Output + 控制台 + 文件）
+
+斗地主运行时已接入统一日志系统，同时输出到：
+- Godot Output 窗口（`GD.Print`）
+- 控制台（`Console.WriteLine`）
+- 每局独立日志文件
+
+日志实现文件：
+- [opengame-godot/scripts/MatchLogger.cs](opengame-godot/scripts/MatchLogger.cs)
+
+日志内容包含：
+- 会话开始/结束（game/difficulty/seed）
+- 玩家动作（叫分/出牌/Pass + accepted/rejected）
+- AI 决策（seat/phase/桌面牌型/最终动作）
+- 对局结果摘要
+
+日志目录：
+- `user://logs`
+- Windows 下通常对应 `%APPDATA%/Godot/app_userdata/opengame/logs`
+
+游戏内状态栏也会显示：
+- 当前难度与 seed
+- 当前日志文件名
+- 最新 AI 决策行
+
+## 6. 如何记录进度（推荐）
 
 为了后续开发更顺畅，建议采用两层记录：
 
@@ -117,7 +167,7 @@ Week4 回归包含：
 - 确认 [README.md](README.md) 状态数字仍然准确
 - 仅提交与当前改动相关的文件
 
-## 5. 建议的持续验证流程
+## 7. 建议的持续验证流程
 
 在提 PR 或打版本标签前：
 
@@ -129,14 +179,15 @@ Week4 回归包含：
 - 升级：完整 25 墩回合
 4. 在本 README 记录最新通过数量与日期
 
-## 6. 仓库结构
+## 8. 仓库结构
 
 - [references](references)：外部规则链接与来源笔记
 - [docs](docs)：架构与规则文档
 - [src](src)：核心运行时、游戏模块、AI
+- [opengame-godot](opengame-godot)：Godot 前端运行层（scenes/scripts）
 - [tests](tests)：独立测试运行器与测试套件
 
-## 7. 法律边界
+## 9. 法律边界
 
 本项目仅引用公开可获得的规则信息。
 

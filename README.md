@@ -8,7 +8,7 @@ Current target is MVP Alpha: playable core loops for three games with testable r
 
 ## 1. MVP Scope
 
-- Platforms: Windows + Android (Unity C# target)
+- Platforms: Windows + Android (Godot 4 .NET target)
 - Mode: offline single-player
 - MVP games: Dou Dizhu, Xiang Qi, Sheng Ji
 - Non-goals (current stage): account system, online matchmaking, payment/shop, tournament backend
@@ -94,7 +94,57 @@ Week4 regression includes:
 - Lobby enter/exit stability loop
 - Xiang Qi legal-move stress check
 
-## 4. How to Record Progress (Recommended)
+## 4. Godot Integration (Windows Runtime)
+
+The project now includes a runnable Godot 4.5 .NET frontend under [opengame-godot](opengame-godot).
+
+Implemented:
+- Godot project setup and C# build pipeline integration
+- Lobby scene with game selection and difficulty selection
+- Playable Dou Dizhu UI loop (human seat + AI seats)
+- Existing tested Dou Dizhu AI reuse from [src/AI/DouDizhu](src/AI/DouDizhu)
+- Session propagation from lobby to game scene (difficulty + per-match seed)
+
+Main files:
+- [opengame-godot/project.godot](opengame-godot/project.godot)
+- [opengame-godot/OpenGame.Godot.csproj](opengame-godot/OpenGame.Godot.csproj)
+- [opengame-godot/scripts/LobbyUI.cs](opengame-godot/scripts/LobbyUI.cs)
+- [opengame-godot/scripts/DouDizhuUI.cs](opengame-godot/scripts/DouDizhuUI.cs)
+- [opengame-godot/scripts/BootstrapManager.cs](opengame-godot/scripts/BootstrapManager.cs)
+
+Build Godot C# solution:
+
+```powershell
+cd opengame-godot
+..\tools\godot\Godot_v4.5.2-stable_mono_win64_console.exe --headless --path . --build-solutions --quit
+```
+
+## 5. Match Logging (Godot Output + Console + File)
+
+Dou Dizhu runtime now logs full match progression through a unified logger:
+- Godot Output window (`GD.Print`)
+- Console (`Console.WriteLine`)
+- File log per match
+
+Logger implementation:
+- [opengame-godot/scripts/MatchLogger.cs](opengame-godot/scripts/MatchLogger.cs)
+
+Captured events include:
+- session start/end (game/difficulty/seed)
+- user actions (bid/play/pass + accepted/rejected)
+- AI decisions (seat/phase/table hand type/final action)
+- match result summary
+
+File logs are written to:
+- `user://logs`
+- On Windows this typically resolves to `%APPDATA%/Godot/app_userdata/opengame/logs`
+
+In-game status panel also shows:
+- active difficulty and seed
+- current log file name
+- latest AI decision line
+
+## 6. How to Record Progress (Recommended)
 
 For smooth future development, keep records in two layers:
 
@@ -116,7 +166,7 @@ Practical update checklist before each commit:
 - ensure [README.md](README.md) status numbers are still correct
 - include only related files in commit
 
-## 5. Suggested Ongoing Verification Routine
+## 7. Suggested Ongoing Verification Routine
 
 Before opening a PR or tagging a version:
 
@@ -128,14 +178,15 @@ Before opening a PR or tagging a version:
 - Sheng Ji complete 25-trick round
 4. Record the latest pass count and date in this README
 
-## 6. Repository Structure
+## 8. Repository Structure
 
 - [references](references): external rule links and source notes
 - [docs](docs): architecture and rule specs
 - [src](src): core runtime, game modules, AI
+- [opengame-godot](opengame-godot): Godot runtime frontend (scenes/scripts)
 - [tests](tests): standalone test harness and suites
 
-## 7. Legal Boundary
+## 9. Legal Boundary
 
 This project references publicly available rule information only.
 
